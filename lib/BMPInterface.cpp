@@ -121,7 +121,7 @@ Bmp::Bmp(const std::string& path_to_file): path_(path_to_file){
     height_ = Read4B(is);
     // The stream is at byte 26. bfOffBits is relative to the file start.
     SkipBytes(is, image_offset - (10+4+4+4+4));
-    uint64_t row_padding =  width_*3 - (width_*3/4)*4;
+    uint64_t row_padding = (4 - (width_ * 3) % 4) % 4;
     pixels_ = std::vector<std::vector<Color>>(height_);
     // Keep rows in file order. A positive BMP height means bottom row first.
     for(uint32_t y =0; y< height_; ++y){
