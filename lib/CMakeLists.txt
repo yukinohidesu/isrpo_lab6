@@ -1,1 +1,1 @@
-add_library(BMPInterface PRIVATE BMPInterface.h BMPInterface.cpp)
+add_library(BMPInterface BMPInterface.cpp Watermark.cpp)
