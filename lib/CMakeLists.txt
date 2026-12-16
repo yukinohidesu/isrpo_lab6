@@ -1,0 +1,1 @@
+add_library(BMPInterface PRIVATE BMPInterface.h BMPInterface.cpp)
