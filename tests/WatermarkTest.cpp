@@ -16,6 +16,11 @@ int main(int argc, char* argv[]) {
 
     bmp::Bmp image("tests/original.bmp");
     bmp::Bmp mark("tests/watermark.bmp");
+    if (bmp::ApplyWatermark(mark, image)) {
+        std::cerr << "Oversized watermark was accepted\n";
+        return 1;
+    }
+
     if (!bmp::ApplyWatermark(image, mark)) {
         std::cerr << "Watermark is too large\n";
         return 1;
