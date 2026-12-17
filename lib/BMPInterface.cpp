@@ -5,6 +5,7 @@
 #include <iostream>
 #include <filesystem>
 #include <system_error>
+#include <stdexcept>
 #include "BMPInterface.h"
 
 namespace {
@@ -30,12 +31,8 @@ uint32_t Read4B(std::ifstream& is){
     return ans;
 }
 
-uint8_t SkipBytes(std::ifstream& is, uint64_t k){
-    uint8_t readed;
-    for(uint64_t i = 0;i<k;++i){
-        readed = is.get();
-    }
-    return readed;
+void SkipBytes(std::ifstream& is, uint64_t k){
+    is.ignore(k);
 }
 
 }
@@ -43,7 +40,7 @@ uint8_t SkipBytes(std::ifstream& is, uint64_t k){
 namespace bmp{
 
 void Color::Write(std::ofstream& os) const{
-    // Each 24-bit pixel is stored in RGB byte order.
+    // Each 24-bit pixel is stored in BGR byte order.
     os.put(blue);
     os.put(green);
     os.put(red);
@@ -109,10 +106,11 @@ Bmp::Bmp(uint32_t width, uint32_t height, const std::string& output_path_str): w
 
 Bmp::Bmp(const std::string& path_to_file): path_(path_to_file){
     std::ifstream is(path_to_file, std::ios::binary);
-    if(!is){
-        std::cerr<<"Error while reading image: "<<path_to_file<<"\n";
-        return;
+
+    if (!is) {
+        throw std::runtime_error("Failed to open file: " + path_to_file);
     }
+
     // Read bfOffBits at byte 10, then skip biSize to reach the dimensions.
     SkipBytes(is, 10);
     uint32_t image_offset = Read4B(is);
@@ -142,13 +140,16 @@ bool Bmp::Write() const{
         std::cerr<<"File: "<<path_.filename()<<" already exists\n";
         return false;
     }
-    fs::path output_folder = path_;
-    output_folder.remove_filename();
-    fs::create_directories(output_folder, ec);
-    if(ec){
-        std::cerr<<"Error: "<<ec.message()<<"\n";
-        return false;
+    fs::path output_folder = path_.parent_path();
+
+    if (!output_folder.empty()) {
+        fs::create_directories(output_folder, ec);
+
+        if (ec) {
+            return false;
+        }
     }
+    
     std::ofstream os(path_, std::ios::binary);
     if(!os){
         std::cerr<<"Error while creating output path\n";
